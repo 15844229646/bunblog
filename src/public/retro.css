@@ -1,0 +1,300 @@
+/* =====================================================
+   前台主题：90s 复古窗口桌面（仅在 .retro-desktop 作用域生效）
+   ===================================================== */
+
+.retro-desktop {
+  /* 亮色：经典 Win95 */
+  --retro-desktop-bg: #008080;
+  --retro-win-bg: #c0c0c0;
+  --retro-win-fg: #000000;
+  --retro-titlebar-from: #000080;
+  --retro-titlebar-to: #1084d0;
+  --retro-titlebar-fg: #ffffff;
+  --retro-border-l: #ffffff;
+  --retro-border-d: #808080;
+  --retro-body-bg: #ffffff;
+  --retro-body-fg: #1f2328;
+  --retro-select-bg: #000080;
+  --retro-select-fg: #ffffff;
+  --retro-taskbar-bg: #c0c0c0;
+  --retro-taskbar-fg: #000000;
+  --retro-inset-bg: #e8e8e8;
+  --retro-focus: #000080;
+
+  /* 正文区配色（沿用内容样式变量，名称 term-* 语义为"内容区"） */
+  --term-bg: var(--retro-body-bg);
+  --term-fg: var(--retro-body-fg);
+  --term-muted: #5a5a5a;
+  --term-accent: #000080;
+  --term-border: #a0a0a0;
+  --term-code-bg: #f0f0f0;
+  --term-inline-code-bg: #e8e8e8;
+  --term-hover-bg: rgba(0, 0, 128, 0.06);
+  --term-link: #0000ee;
+  --term-titlebar-bg: var(--retro-win-bg);
+
+  /* 代码高亮（经典 IDE 配色） */
+  --thljs-fg: #1f2328;
+  --thljs-keyword: #0000ff;
+  --thljs-string: #a31515;
+  --thljs-number: #098658;
+  --thljs-function: #795e26;
+  --thljs-variable: #001080;
+  --thljs-comment: #008000;
+  --thljs-type: #267f99;
+}
+:root[data-theme="dark"] .retro-desktop {
+  --retro-desktop-bg: #14142b;
+  --retro-win-bg: #23232e;
+  --retro-win-fg: #d8d8e0;
+  --retro-titlebar-from: #1c1c3a;
+  --retro-titlebar-to: #3f3f72;
+  --retro-titlebar-fg: #e0e0f0;
+  --retro-border-l: #3a3a4a;
+  --retro-border-d: #0e0e16;
+  --retro-body-bg: #1a1a26;
+  --retro-body-fg: #d8d8e0;
+  --retro-select-bg: #3a3a6a;
+  --retro-select-fg: #ffffff;
+  --retro-taskbar-bg: #23232e;
+  --retro-taskbar-fg: #d8d8e0;
+  --retro-inset-bg: #2a2a38;
+  --retro-focus: #7a7af0;
+
+  --term-bg: var(--retro-body-bg);
+  --term-fg: var(--retro-body-fg);
+  --term-muted: #8a8a9a;
+  --term-accent: #7a7af0;
+  --term-border: #3a3a4a;
+  --term-code-bg: #14141e;
+  --term-inline-code-bg: #242434;
+  --term-hover-bg: rgba(122, 122, 240, 0.1);
+  --term-link: #8fb4ff;
+
+  --thljs-fg: #d8d8e0;
+  --thljs-keyword: #569cd6;
+  --thljs-string: #ce9178;
+  --thljs-number: #b5cea8;
+  --thljs-function: #dcdcaa;
+  --thljs-variable: #9cdcfe;
+  --thljs-comment: #6a9955;
+  --thljs-type: #4ec9b0;
+}
+
+.retro-desktop {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--retro-desktop-bg);
+  color: var(--retro-win-fg);
+  font-family: "Segoe UI", "Microsoft YaHei", Arial, sans-serif;
+  font-size: 14.5px;
+  line-height: 1.7;
+}
+
+/* 桌面内容区：窗口舞台 */
+.retro-stage {
+  flex: 1;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 40px 24px 60px;
+  position: relative;
+}
+
+/* 窗口 */
+.win {
+  background: var(--retro-win-bg);
+  color: var(--retro-win-fg);
+  border: 2px solid;
+  border-color: var(--retro-border-l) var(--retro-border-d) var(--retro-border-d) var(--retro-border-l);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
+  position: relative;
+}
+.win-titlebar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  background: linear-gradient(90deg, var(--retro-titlebar-from), var(--retro-titlebar-to));
+  color: var(--retro-titlebar-fg);
+  font-size: 13px;
+  font-weight: 700;
+}
+.win-icon { font-size: 14px; }
+.win-title { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.win-btns { display: inline-flex; gap: 3px; }
+.win-btns i {
+  font-style: normal;
+  width: 18px;
+  height: 16px;
+  background: var(--retro-win-bg);
+  color: #000;
+  border: 1px solid;
+  border-color: var(--retro-border-l) var(--retro-border-d) var(--retro-border-d) var(--retro-border-l);
+  font-size: 10px;
+  line-height: 15px;
+  text-align: center;
+  cursor: default;
+}
+.win-btns i:last-child { color: #a00; }
+
+/* 背后装饰窗口（层叠感） */
+.win-back {
+  position: absolute;
+  top: 28px;
+  left: 14px;
+  right: 34px;
+  height: 60px;
+  z-index: 0;
+  opacity: 0.85;
+}
+.win-back .win-titlebar { font-weight: 400; }
+.win-main { z-index: 1; margin-top: 18px; }
+
+/* 菜单栏 */
+.win-menubar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--retro-border-d);
+  font-size: 13px;
+}
+.win-menubar a { color: var(--retro-win-fg); text-decoration: none; padding: 1px 6px; }
+.win-menubar a:hover { background: var(--retro-select-bg); color: var(--retro-select-fg); }
+.win-menubar .search-form input {
+  border: 2px inset;
+  border-color: var(--retro-border-d) var(--retro-border-l) var(--retro-border-l) var(--retro-border-d);
+  background: var(--retro-body-bg);
+  color: var(--retro-body-fg);
+  border-radius: 0;
+  padding: 3px 8px;
+  font-size: 13px;
+  width: 170px;
+  outline: none;
+  font-family: inherit;
+}
+.win-menubar .search-form input:focus { box-shadow: none; border-color: var(--retro-focus); border-style: solid; }
+
+/* 窗口内容 */
+.win-body {
+  background: var(--retro-body-bg);
+  color: var(--retro-body-fg);
+  padding: 20px 24px 26px;
+  min-height: 320px;
+}
+.win-body .markdown-body a { color: var(--term-link); }
+.win-body .post-title { margin-top: 4px; }
+
+/* 资源管理器风格文章行 */
+.rpost {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px;
+  border: 1px dotted transparent;
+  cursor: default;
+}
+.rpost:hover, .rpost.selected {
+  background: var(--retro-select-bg);
+  color: var(--retro-select-fg);
+}
+.rpost-icon { font-size: 16px; }
+.rpost-name { color: inherit; text-decoration: none; font-weight: 600; flex: 0 1 auto; }
+.rpost:hover .rpost-name { text-decoration: underline; }
+.rpost-date { margin-left: auto; font-size: 12px; opacity: 0.75; font-variant-numeric: tabular-nums; }
+.rpost-tags { display: inline-flex; gap: 4px; margin-left: 10px; }
+.rpost:hover .tag, .rpost:hover .tag-count { filter: brightness(0.85); }
+.rpost-total { color: var(--term-muted); font-size: 13px; margin: 2px 0 16px; }
+
+/* 任务栏 */
+.retro-taskbar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px;
+  background: var(--retro-taskbar-bg);
+  color: var(--retro-taskbar-fg);
+  border-top: 2px solid var(--retro-border-l);
+  font-size: 13px;
+  z-index: 20;
+}
+.start-btn {
+  background: var(--retro-win-bg);
+  border: 2px solid;
+  border-color: var(--retro-border-l) var(--retro-border-d) var(--retro-border-d) var(--retro-border-l);
+  color: var(--retro-win-fg);
+  font-weight: 700;
+  font-size: 13px;
+  padding: 3px 12px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.start-btn:active { border-color: var(--retro-border-d) var(--retro-border-l) var(--retro-border-l) var(--retro-border-d); }
+.task-item {
+  flex: 1;
+  background: var(--retro-inset-bg);
+  border: 2px inset;
+  border-color: var(--retro-border-d) var(--retro-border-l) var(--retro-border-l) var(--retro-border-d);
+  padding: 3px 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 420px;
+}
+.taskbar-right { display: flex; align-items: center; gap: 10px; }
+.skin-label { display: inline-flex; align-items: center; gap: 5px; }
+.skin-label select {
+  background: var(--retro-win-bg);
+  border: 2px inset;
+  border-color: var(--retro-border-d) var(--retro-border-l) var(--retro-border-l) var(--retro-border-d);
+  color: var(--retro-win-fg);
+  font-size: 12.5px;
+  padding: 2px 4px;
+  font-family: inherit;
+}
+.retro-taskbar .theme-toggle {
+  background: var(--retro-win-bg);
+  border: 2px solid;
+  border-color: var(--retro-border-l) var(--retro-border-d) var(--retro-border-d) var(--retro-border-l);
+  color: var(--retro-win-fg);
+  border-radius: 0;
+  width: 32px;
+  height: 28px;
+}
+.task-clock {
+  background: var(--retro-inset-bg);
+  border: 2px inset;
+  border-color: var(--retro-border-d) var(--retro-border-l) var(--retro-border-l) var(--retro-border-d);
+  padding: 3px 10px;
+  font-variant-numeric: tabular-nums;
+  min-width: 66px;
+  text-align: center;
+}
+
+/* 复古窗口内分页/归档/标签云配色 */
+.retro-desktop .pagination a, .retro-desktop .pagination .page {
+  border: 2px solid;
+  border-color: var(--retro-border-l) var(--retro-border-d) var(--retro-border-d) var(--retro-border-l);
+  background: var(--retro-win-bg);
+  color: var(--retro-win-fg);
+  border-radius: 0;
+}
+.retro-desktop .pagination .current {
+  background: var(--retro-select-bg);
+  color: var(--retro-select-fg);
+  border-color: var(--retro-focus);
+}
+.retro-desktop .archive-month strong { color: var(--term-accent); }
+.retro-desktop .empty-hint { color: var(--term-muted); }
+
+@media (max-width: 760px) {
+  .retro-stage { padding: 24px 10px 50px; }
+  .win-back { display: none; }
+  .task-item { max-width: 120px; }
+  .skin-label { display: none; }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "blog",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "bun run --watch src/index.ts",
+    "start": "bun run src/index.ts",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "vue2:generate": "bun run src/generate-vue2.ts",
+    "vue2:dry": "bun run src/generate-vue2.ts --dry-run",
+    "publish:push": "bun run src/publish-push.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "gray-matter": "^4.0.3",
+    "highlight.js": "^11.11.2",
+    "hono": "^4.13.1",
+    "marked": "^18.0.9",
+    "marked-highlight": "^2.2.4"
+  }
+}
