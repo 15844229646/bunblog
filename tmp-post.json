@@ -1,1 +1,0 @@
-{"title":"Bun 博客搭建记","summary":"用 Bun + Hono 全栈搭博客","tags":["bun","hono","博客"],"status":"published","content":"# 搭建记录\n\n今天用 Bun 搭了个博客。\n\n```ts\nconst greeting = (name: string) => `hello ${name}`;\n```\n\n- 优点：快\n- 缺点：暂无"}
