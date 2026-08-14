@@ -59,6 +59,18 @@ describe("renderMarkdown 渲染", () => {
     const html = renderMarkdown("```nolang\nfoo\n```");
     expect(html).toContain("hljs");
   });
+
+  test("正文裸 HTML 标签被转义（防 <script> 注入吞内容）", () => {
+    const html = renderMarkdown("# <script setup> 标题");
+    expect(html).not.toContain("<script");
+    expect(html).toContain("&lt;script");
+  });
+
+  test("行内代码中的标签同样安全", () => {
+    const html = renderMarkdown("使用 `<script setup>` 写法");
+    expect(html).not.toContain("<script");
+    expect(html).toContain("&lt;script setup&gt;");
+  });
 });
 
 describe("slugify", () => {

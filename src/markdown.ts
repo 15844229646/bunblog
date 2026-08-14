@@ -14,6 +14,19 @@ marked.use(
   })
 );
 
+// 原生 HTML 一律转义输出（防文章内容里的裸标签（如 <script setup>）被当作真实标签
+// 注入页面，导致 DOM 错乱/内容被吞）
+marked.use({
+  renderer: {
+    html(token) {
+      return token.text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    },
+  },
+});
+
 export function renderMarkdown(md: string): string {
   return marked.parse(md, { async: false }) as string;
 }
