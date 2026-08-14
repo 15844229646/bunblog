@@ -1,166 +1,80 @@
 # 部署到线上服务器（本地 Obsidian → 线上博客）
 
-采用 **Git 桥**方案：复用你现有的 **Gitee 主仓库**（obsidian-vault，obsidian-git 插件自动备份推送），服务器用 git **sparse-checkout 只拉取「发布」文件夹**，博客的兜底扫描自动同步新文章（最长延迟约 2 分钟）。
+采用 **上传 API** 方案：本地「发布」文件夹通过 `bun run publish:remote` 全量同步到服务器（token 认证），服务器现有监听/同步逻辑自动入库。
+
+> 原 Git 桥方案（Gitee 仓库）因 **Gitee 对香港服务器 IP 稳定封锁**（实测 30s 超时）已弃用；GitHub 镜像或上传 API 均可替代，当前选择上传 API。
 
 ```
 本地 Obsidian 写文章（发布/ 文件夹）
-  └─ obsidian-git 自动备份 ──push──▶ Gitee: WangJingXuan/obsidian-vault
-                                          │ git pull（服务器 cron 每分钟，sparse-checkout 只更新 发布/）
-                                          ▼
-                             服务器工作副本 /srv/blog-publish/发布/
-                                          │ 博客 60s 兜底扫描
-                                          ▼
-                                    线上博客自动更新
+  └─ bun run publish:remote（全量上传 + 本地状态对比删除）
+          │ POST /api/upload（X-Upload-Token 认证）
+          ▼
+线上博客（SQLite）→ 立即上线 / 下架
 ```
 
 ## 零、一键部署（推荐）
 
-把博客代码推到你的 Git 仓库后，在**新服务器**上执行（脚本会自动装环境）：
-
 ```bash
-# 1. 拿到脚本（博客仓库 clone 后自带 scripts/deploy.sh）
-git clone <博客项目仓库> /tmp/blog-deploy && cd /tmp/blog-deploy
-
-# 2. 一键部署（root 或 sudo；按需填环境变量）
 sudo BLOG_REPO=<博客项目仓库> \
-     OBSIDIAN_REPO=https://gitee.com/WangJingXuan/obsidian-vault.git \
      SITE_DOMAIN=example.com \
      ADMIN_PASSWORD=你的强密码 \
      bash scripts/deploy.sh
 ```
 
-脚本自动完成：系统依赖 → Bun → 博客代码 → sparse-checkout 发布内容 → `.env`（密码自动生成或指定）→ systemd 常驻 → cron 每分钟拉取 → nginx 反代（给了 SITE_DOMAIN 才配）→ 健康检查。**幂等**，可重复执行更新。
+脚本自动完成：系统依赖 → Bun → 博客代码 → `.env` → systemd 常驻 → nginx 反代（给了 SITE_DOMAIN 才配）→ 健康检查。幂等可重复执行。
 
-> 首次 clone obsidian-vault（私有仓库）会提示输入 Gitee 用户名 + 私人令牌，输入一次后凭据被记住。
+> ⚠️ deploy.sh 默认会尝试 sparse-checkout 拉取 obsidian-vault（Git 桥残留步骤），香港服务器连不上 Gitee 时会卡住。**服务器部署后请用「手动部署」章节的步骤**（或修改 deploy.sh 跳过第 4 步）。
 
-## 一、本地（已就绪，零额外操作）
-
-- 「发布」文件夹已是主仓库一部分（`发布/vue2/` 等），obsidian-git 插件每次自动备份时一并提交推送
-- 手动兜底（可选）：`bun run publish:push`（博客项目目录下执行，add 发布/ → commit → push）
-- 删除文章 = 本地删文件 → 推送后服务器自动下架
-
-## 二、服务器准备（Ubuntu + nginx 示例）
-
-### 1. 安装 Bun
+## 一、服务器手动部署（推荐步骤，已验证）
 
 ```bash
+# 1. 依赖 + Bun
+apt-get update && apt-get install -y curl unzip git openssl
 curl -fsSL https://bun.sh/install | bash
-```
+export PATH="$HOME/.bun/bin:$PATH"
 
-### 2. 拉取博客项目
+# 2. 代码（香港服务器连不上 Gitee 时：本地 tar 打包 scp 上传解压到 /srv/blog）
+#    或：git clone <支持可达的仓库> /srv/blog
 
-```bash
-git clone <博客项目仓库> /srv/blog
+# 3. 依赖 + .env
 cd /srv/blog && bun install
+# .env 关键项：
+#   PORT=3000  HOST=127.0.0.1（nginx 反代）
+#   ADMIN_PASSWORD=<强密码>  SESSION_SECRET=<随机>
+#   UPLOAD_TOKEN=<随机>（与本地 .env 一致）
+#   OBSIDIAN_VAULT=/srv/blog-publish  OBSIDIAN_WATCH_DIR=（空，监听 vault 目录本身）
+#   DB_PATH=/srv/blog-data/blog.db
+
+# 4. systemd 常驻（见下方示例）
+# 5. nginx 反代 80 → 127.0.0.1:3000
+# 6. 防火墙：ufw allow 22/tcp 80/tcp 443/tcp && ufw --force enable
 ```
 
-### 3. 拉取 Obsidian 仓库（sparse-checkout 只取发布文件夹）
+## 二、本地（已就绪）
 
-```bash
-git clone --no-checkout https://gitee.com/WangJingXuan/obsidian-vault.git /srv/blog-publish
-cd /srv/blog-publish
-git sparse-checkout init --no-cone
-git sparse-checkout set '发布/*'
-git checkout
-# 工作区只剩 发布/ 目录；备忘录/账号密码等敏感内容不会落地服务器
-```
-
-> 服务器 git 凭据：建议在服务器上 `git config --global credential.helper store` 后首次 pull 输入 Gitee 用户名 + **私人令牌**（不要用仓库 URL 里嵌 token 的方式）。
-
-### 4. 配置 .env
-
-```bash
-cd /srv/blog && cp .env.example .env
-```
-
-```env
-PORT=3000
-HOST=127.0.0.1
-ADMIN_PASSWORD=服务器上用强密码
-SESSION_SECRET=留空自动生成
-SITE_URL=https://你的域名
-OBSIDIAN_VAULT=/srv/blog-publish          # sparse-checkout 工作副本根
-OBSIDIAN_WATCH_DIR=发布                    # 相对路径：/srv/blog-publish/发布
-DB_PATH=/srv/blog-data/blog.db             # 数据库放持久化目录
-```
-
-### 5. 定时拉取（cron 每分钟）
-
-```bash
-crontab -e
-```
-
-```cron
-* * * * * cd /srv/blog-publish && git pull -q --ff-only 2>/dev/null || true
-```
-
-博客自身的 60 秒兜底扫描会自动同步新文件，无需额外操作。
-
-### 6. 常驻运行（systemd）
-
-```ini
-# /etc/systemd/system/blog.service
-[Unit]
-Description=Blog
-After=network.target
-
-[Service]
-WorkingDirectory=/srv/blog
-ExecStart=/root/.bun/bin/bun run src/index.ts
-Restart=always
-Environment=PATH=/root/.bun/bin:/usr/local/bin:/usr/bin
-
-[Install]
-WantedBy=multi-user.target
-```
-
-```bash
-systemctl daemon-reload
-systemctl enable --now blog
-```
-
-### 7. nginx 反代
-
-```nginx
-server {
-    listen 80;
-    server_name 你的域名;
-
-    location / {
-        proxy_pass http://127.0.0.1:3000;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    }
-}
-```
-
-### 8. 首次启动
-
-```bash
-systemctl start blog
-journalctl -u blog -f    # 确认 [obsidian] 首次同步成功
-```
+- 发布文件夹：`E:\obsidian-dir\发布\`（含 vue2/ 子目录）
+- **推送命令**：`cd 博客项目 && bun run publish:remote`
+- 本地 `.env` 需要：`BLOG_SERVER_URL=http://服务器IP` + `UPLOAD_TOKEN=<与服务器一致>`
+- 同步原理：扫描发布文件夹 → 上传全部 .md（新增/修改）→ 对比 `.publish-state.json` → 本地删除的文件自动下架
+- 重命名文件会变成"删旧建新"，slug 以文件名（不含 .md）为准
 
 ## 三、日常发布流程
 
 1. 在 Obsidian「发布」文件夹写/改/删文章（frontmatter：title/summary/tags/status/date）
-2. 等待 obsidian-git 自动备份推送（或手动 `bun run publish:push`）
-3. 服务器 cron 拉取 → 最长 2 分钟内博客更新
-4. 想立即上线：后台「从 Obsidian 同步」按钮手动触发
+2. `bun run publish:remote` → 线上立即更新/下架
+3. 想定时自动同步：Windows 任务计划程序定时跑 `bun run publish:remote`
 
-## 四、安全提示
+## 四、安全注意
 
-- ⚠️ 你的本地 `git remote -v` 里 **URL 内嵌了 Gitee 明文令牌**（`https://用户名:令牌@gitee.com/...`），令牌已出现在 git 配置中，建议：到 Gitee 撤销该令牌 → 重新生成 → 用 credential helper 方式配置（`git config --global credential.helper store`），并更新 remote URL 为不含令牌的地址
-- 服务器 clone 的是整个仓库历史（sparse-checkout 只影响工作区），所以 **不要把敏感文件提交进仓库**（备忘录/账号密码.md 当前未被追踪，继续保持）
-- 仓库必须是**私有**，不要误改公开
+- `UPLOAD_TOKEN` 是发布内容的唯一凭证，勿泄露；服务器和本地 `.env` 保持一致
+- 服务器建议：SSH 改密钥登录（`PasswordAuthentication no`）、防火墙只开 22/80/443、3000 不对外
+- 数据库在持久化目录（`/srv/blog-data`），备份该目录即可
 
 ## 五、故障排查
 
 | 症状 | 处理 |
 | --- | --- |
-| 博客没更新 | 服务器手动 `cd /srv/blog-publish && git pull` 看是否拉取成功；后台点「从 Obsidian 同步」 |
-| 服务器上发布目录为空 | 检查 sparse-checkout 是否执行成功：`ls /srv/blog-publish/发布/` |
-| push 被拒（远端有新提交） | obsidian-git 一般自动处理；手动 `git pull --rebase` 后重推 |
+| publish:remote 报 token 无效 | 检查本地与服务器 `.env` 的 UPLOAD_TOKEN 是否一致 |
 | 服务器重启后文章丢失 | 检查 DB_PATH 是否指向持久化目录 |
-| 需要立即发布 | 后台「从 Obsidian 同步」手动触发全量扫描 |
+| 上传失败（网络） | 重跑 publish:remote（幂等，不会重复插入） |
+| 文章没更新 | 服务器 `systemctl restart blog` 后重跑同步 |
