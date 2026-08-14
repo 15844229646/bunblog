@@ -74,19 +74,32 @@ bun test           # 单元测试（frontmatter 解析/渲染/数据库同步/�
 bun run typecheck  # tsc 类型检查
 ```
 
-## Vue2 知识点文章生成器
+## Vue2 / Vue3 知识点文章生成器
 
-数据驱动的批量内容生成模块：`src/vue2/` 存放 24 篇 Vue2 核心知识点文章数据，`src/generate-vue2.ts` 负责生成。
+数据驱动的批量内容生成模块：`src/vue2/`（24 篇）与 `src/vue3/`（35 篇）存放知识点文章数据，生成器负责产出 .md。
 
 ```bash
-bun run vue2:generate   # 生成 24 篇 .md 到 Obsidian「发布/vue2/」→ 自动同步上博客
-bun run vue2:dry        # 预览（不写入）
-bun run vue2:generate --dir ./out   # 自定义输出目录
+bun run vue2:generate   # 生成 24 篇 Vue2 → Obsidian「发布/vue2/」
+bun run vue3:generate   # 生成 35 篇 Vue3 → Obsidian「发布/vue3/」
+bun run vue2:dry / vue3:dry        # 预览（不写入）
+bun run vue3:generate --dir ./out  # 自定义输出目录
 ```
 
-覆盖：模板语法 / computed·watch / class·style / 条件·列表渲染 / 事件 / 表单 v-model / 组件基础·通信·插槽 / 生命周期 / 指令 / 过滤器 / mixin / 插件 / 动态·异步组件 / render·JSX / Vue Router / Vuex / 响应式原理 / 虚拟 DOM·diff / 过渡动画 / keep-alive / 跨组件通信。每篇含概念 + 代码示例 + 常见坑 + 小结。
+- **Vue2 覆盖**：模板/渲染、组件（基础/通信/插槽/异步）、生命周期、指令、过滤器、mixin、插件、Router、Vuex、响应式原理、虚拟 DOM、过渡、keep-alive、跨组件通信
+- **Vue3 覆盖**：setup/组合式 API、ref/reactive、computed/watch、模板新特性、生命周期、组件通信、插槽、异步组件/Suspense、provide/inject、指令、Teleport、Fragment、响应式原理（Proxy）、ref 深层、diff 与编译优化、Router 4、Pinia、Vite、VueUse、TypeScript、script setup 深度、过渡、keep-alive、错误处理、性能优化、虚拟滚动、SSR/Nuxt、测试、Vue2→3 迁移、面试精讲
 
-新增文章：在 `src/vue2/posts-a.ts`（或 posts-b.ts）追加一条数据即可。
+每篇结构：概念 + 原理 + 代码示例 + 对比表 + 常见坑 + 小结。新增文章：在对应 `posts-*.ts` 追加一条数据即可。
+
+## 远程发布（上传 API 方案）
+
+```bash
+bun run publish:remote   # 发布文件夹全量同步到线上服务器（新增/修改/删除）
+```
+
+- 服务端 `POST /api/upload`（X-Upload-Token 认证，解析 frontmatter）
+- 本地 `.env` 配置 `BLOG_SERVER_URL` + `UPLOAD_TOKEN`（与服务器一致）
+- 本地状态记录于 `.publish-state.json`（首次运行不删除远端文章）
+- 部署细节见 `DEPLOY.md`
 
 ## 目录结构
 
