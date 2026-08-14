@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">
+  <!-- 终端窗口 -->
+  <rect x="1.5" y="1.5" width="33" height="33" rx="9" fill="#0d1512" stroke="#00ff66" stroke-width="1.8" opacity="0.95"/>
+  <!-- 红黄绿窗口点 -->
+  <circle cx="9" cy="9.5" r="2.4" fill="#ff5f57"/>
+  <circle cx="15" cy="9.5" r="2.4" fill="#febc2e"/>
+  <circle cx="21" cy="9.5" r="2.4" fill="#28c840"/>
+  <!-- 提示符 > -->
+  <text x="8.5" y="26.5" font-family="Consolas, 'Courier New', monospace" font-size="14" font-weight="700" fill="#00ff66">&gt;</text>
+  <!-- 光标块 -->
+  <rect x="17" y="16.5" width="8.5" height="3" fill="#00ff66"/>
+</svg>

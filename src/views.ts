@@ -53,6 +53,7 @@ function pageHead(title: string): string {
 </script>
 <link rel="stylesheet" href="/static/style.css">
 <link rel="stylesheet" href="/static/retro.css">
+<link rel="icon" type="image/svg+xml" href="/static/logo.svg">
 <link rel="alternate" type="application/rss+xml" title="RSS" href="/feed.xml">
 <script defer src="/static/theme.js"></script>
 </head>
@@ -78,11 +79,24 @@ export function page(title: string, body: string, theme: Theme = "terminal"): st
   return theme === "retro" ? pageRetro(title, body) : pageTerminal(title, body);
 }
 
+/** 站点 Logo：终端窗口 + 红黄绿点 + 提示符光标（currentColor 跟随主题，光标闪烁） */
+function siteLogo(): string {
+  return `<svg class="site-logo" viewBox="0 0 36 36" aria-hidden="true">
+  <rect x="1.5" y="1.5" width="33" height="33" rx="9" fill="none" stroke="currentColor" stroke-width="1.8" opacity="0.9"/>
+  <circle cx="9" cy="9.5" r="2.4" fill="#ff5f57"/>
+  <circle cx="15" cy="9.5" r="2.4" fill="#febc2e"/>
+  <circle cx="21" cy="9.5" r="2.4" fill="#28c840"/>
+  <text x="8.5" y="26.5" font-family="Consolas, 'Courier New', monospace" font-size="14" font-weight="700" fill="currentColor">&gt;</text>
+  <rect class="logo-cursor" x="17" y="16.5" width="8.5" height="3" fill="currentColor"/>
+</svg>`;
+}
+
 /** 前台页面：模拟终端窗口 */
 function pageTerminal(title: string, body: string): string {
   return `${pageHead(title)}
 <div class="term-window">
   <header class="term-titlebar">
+    ${siteLogo()}
     <span class="term-dots" aria-hidden="true"><i class="dot dot-r"></i><i class="dot dot-y"></i><i class="dot dot-g"></i></span>
     <span class="term-title">BLOG_TERMINAL — ${esc(title)}</span>
     <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换亮暗主题">🌙</button>
@@ -111,6 +125,7 @@ function pageRetro(title: string, body: string): string {
     </div>
     <div class="win win-main">
       <div class="win-titlebar">
+        ${siteLogo()}
         <span class="win-icon">📄</span>
         <span class="win-title">${esc(title)}</span>
         <span class="win-btns" aria-hidden="true"><i>—</i><i>□</i><i>×</i></span>
@@ -207,6 +222,7 @@ export function adminPage(title: string, body: string): string {
   return `${pageHead(title)}
 <header class="site-header admin-header">
   <div class="container header-inner">
+    ${siteLogo()}
     <a class="site-title" href="/admin">博客后台</a>
     <nav class="site-nav">
       <a href="/admin/new">写文章</a>

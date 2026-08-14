@@ -32,6 +32,7 @@
   --term-hover-bg: rgba(0, 0, 128, 0.06);
   --term-link: #0000ee;
   --term-titlebar-bg: var(--retro-win-bg);
+  --term-titlebar-fg: var(--retro-titlebar-fg);
 
   /* 代码高亮（经典 IDE 配色） */
   --thljs-fg: #1f2328;
@@ -70,6 +71,8 @@
   --term-inline-code-bg: #242434;
   --term-hover-bg: rgba(122, 122, 240, 0.1);
   --term-link: #8fb4ff;
+  --term-titlebar-bg: var(--retro-win-bg);
+  --term-titlebar-fg: var(--retro-titlebar-fg);
 
   --thljs-fg: #d8d8e0;
   --thljs-keyword: #569cd6;
