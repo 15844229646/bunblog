@@ -27,11 +27,13 @@ export const config = {
   siteUrl: (Bun.env.SITE_URL ?? "http://localhost:3000").replace(/\/+$/, ""),
   obsidianVault: Bun.env.OBSIDIAN_VAULT ?? "E:\\obsidian-dir",
   obsidianWatchDir: Bun.env.OBSIDIAN_WATCH_DIR ?? "发布",
-  /** 发布目录最终路径：watchDir 为绝对路径或空串时直接使用（服务器部署：git clone 的工作副本） */
+  /** 发布目录最终路径：watchDir 为空串时直接监听 vault 目录本身；绝对路径则直接用（服务器部署：git clone 的工作副本） */
   obsidianPublishDir: (() => {
+    const vault = Bun.env.OBSIDIAN_VAULT ?? "E:\\obsidian-dir";
     const w = Bun.env.OBSIDIAN_WATCH_DIR ?? "发布";
-    if (!w || isAbsolute(w)) return w;
-    return join(Bun.env.OBSIDIAN_VAULT ?? "E:\\obsidian-dir", w);
+    if (w === "") return vault;
+    if (isAbsolute(w)) return w;
+    return join(vault, w);
   })(),
   dbPath: Bun.env.DB_PATH ?? join(import.meta.dir, "..", "blog.db"),
 };
