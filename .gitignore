@@ -41,3 +41,5 @@ blog.db-*
 # 系统文件
 Thumbs.db
 *.swp
+# 远程同步本地状态（每台机器独立，不入库）
+.publish-state.json
