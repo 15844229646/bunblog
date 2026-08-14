@@ -465,6 +465,7 @@ body {
   position: sticky;
   top: 0;
   z-index: 10;
+  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.06);
 }
 .header-inner {
   display: flex;
@@ -553,9 +554,65 @@ main.container { padding-top: 28px; padding-bottom: 48px; min-height: 60vh; }
 }
 .admin-table th { background: var(--code-bg); color: var(--muted); font-weight: 600; }
 .admin-table tr:last-child td { border-bottom: none; }
+.admin-table tbody tr { transition: background-color 0.15s; }
+.admin-table tbody tr:hover { background: var(--code-bg); }
 .admin-table a { color: var(--fg); text-decoration: none; }
 .admin-table a:hover { color: var(--accent); }
 .row-actions { display: flex; gap: 6px; white-space: nowrap; }
+
+/* 后台统计卡片 */
+.stat-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.stat-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 18px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+.stat-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+}
+.stat-card.stat-total::before { background: var(--accent); }
+.stat-card.stat-pub::before { background: var(--ok-fg); }
+.stat-card.stat-draft::before { background: var(--warn-fg); }
+.stat-card.stat-obs::before { background: var(--grad-to); }
+.stat-num { font-size: 26px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.stat-label { font-size: 12.5px; color: var(--muted); }
+
+/* 编辑器分组 */
+.editor-section {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 18px 4px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+.editor-section-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed var(--border);
+}
 
 .badge { font-size: 12px; padding: 2px 10px; border-radius: 999px; }
 .badge.ok { background: var(--ok-bg); color: var(--ok-fg); }
@@ -565,12 +622,27 @@ main.container { padding-top: 28px; padding-bottom: 48px; min-height: 60vh; }
 .login-box {
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 16px;
   padding: 34px 38px;
-  width: 330px;
-  box-shadow: var(--shadow);
+  width: 340px;
+  box-shadow: var(--shadow-hover);
 }
-.login-box h1 { font-size: 19px; margin: 0 0 18px; }
+.login-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+.login-head .site-logo { color: var(--accent); width: 30px; height: 30px; }
+.login-head h1 {
+  font-size: 21px;
+  margin: 0;
+  background: linear-gradient(90deg, var(--grad-from), var(--grad-to));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.login-sub { color: var(--muted); font-size: 13px; margin: 0 0 20px; }
 .login-box label { display: block; font-size: 14px; margin-bottom: 14px; }
 .login-box input {
   width: 100%;
@@ -598,12 +670,23 @@ main.container { padding-top: 28px; padding-bottom: 48px; min-height: 60vh; }
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 14px 18px;
+  padding: 0;
   max-height: 80vh;
   overflow-y: auto;
   box-shadow: var(--shadow);
 }
-.editor-preview-label { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+.editor-preview-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--accent);
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+  background: var(--code-bg);
+  position: sticky;
+  top: 0;
+  border-radius: 12px 12px 0 0;
+}
+#preview.markdown-body { padding: 16px 18px; }
 .editor-form label { display: block; font-size: 13.5px; color: var(--muted); margin-bottom: 12px; }
 .editor-form input, .editor-form textarea, .editor-form select {
   width: 100%;
@@ -634,4 +717,5 @@ main.container { padding-top: 28px; padding-bottom: 48px; min-height: 60vh; }
   .term-post-tags { margin-left: 0; }
   .term-post-summary { padding-left: 0; }
   .search-form input { width: 120px; }
+  .stat-cards { grid-template-columns: repeat(2, 1fr); }
 }

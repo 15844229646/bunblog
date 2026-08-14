@@ -2,7 +2,7 @@ import { Hono, type Context, type Next } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import { COOKIE_NAME, issueToken, verifyPassword, verifySession } from "../auth";
 import { repo } from "../db";
-import { adminLoginPage, adminPage, dashboardTable, editorForm, esc } from "../views";
+import { adminLoginPage, adminPage, dashboardTable, editorForm, esc, statCards } from "../views";
 
 export const admin = new Hono();
 
@@ -45,7 +45,13 @@ admin.use("*", requireAdmin);
 
 admin.get("/", (c) => {
   const rows = repo.allPosts();
-  return c.html(adminPage("文章管理 - 博客后台", dashboardTable(rows)));
+  const stats = {
+    total: rows.length,
+    published: rows.filter((r) => r.status === "published").length,
+    draft: rows.filter((r) => r.status === "draft").length,
+    obsidian: rows.filter((r) => r.source === "obsidian" || r.source === "upload").length,
+  };
+  return c.html(adminPage("文章管理 - 博客后台", statCards(stats) + dashboardTable(rows)));
 });
 
 admin.get("/new", (c) => {

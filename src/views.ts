@@ -243,17 +243,33 @@ export function adminPage(title: string, body: string): string {
 export function adminLoginPage(error: string): string {
   return `${pageHead("登录 - 博客后台")}
 <main class="container login-wrap">
-  <form class="login-box" action="/admin/login" method="post">
-    <h1>博客后台登录</h1>
+  <div class="login-box">
+    <div class="login-head">
+      ${siteLogo()}
+      <h1>博客后台</h1>
+    </div>
+    <p class="login-sub">登录管理文章与发布</p>
     ${error ? `<p class="form-error">${esc(error)}</p>` : ""}
-    <label>密码
-      <input type="password" name="password" required autofocus>
-    </label>
-    <button type="submit" class="btn btn-primary">登录</button>
-  </form>
+    <form action="/admin/login" method="post">
+      <label>密码
+        <input type="password" name="password" required autofocus>
+      </label>
+      <button type="submit" class="btn btn-primary">登 录</button>
+    </form>
+  </div>
 </main>
 </body>
 </html>`;
+}
+
+/** 后台统计卡片 */
+export function statCards(stats: { total: number; published: number; draft: number; obsidian: number }): string {
+  return `<div class="stat-cards">
+  <div class="stat-card stat-total"><span class="stat-num">${stats.total}</span><span class="stat-label">全部文章</span></div>
+  <div class="stat-card stat-pub"><span class="stat-num">${stats.published}</span><span class="stat-label">已发布</span></div>
+  <div class="stat-card stat-draft"><span class="stat-num">${stats.draft}</span><span class="stat-label">草稿</span></div>
+  <div class="stat-card stat-obs"><span class="stat-num">${stats.obsidian}</span><span class="stat-label">Obsidian 来源</span></div>
+</div>`;
 }
 
 /** 文章编辑表单（新建/编辑共用），返回的字段值均为已转义 HTML */
@@ -267,21 +283,25 @@ export function editorForm(p: Partial<PostRow> | null): string {
   const postId = p?.id ?? "";
   return `<form id="post-editor" class="editor-form" data-post-id="${postId}">
   <div class="editor-fields">
-    <label>标题 <input name="title" value="${title}" required></label>
-    <label>Slug（留空自动生成）<input name="slug" value="${slug}"></label>
-    <label>摘要 <textarea name="summary" rows="2">${summary}</textarea></label>
-    <label>标签（逗号分隔）<input name="tags" value="${tags}"></label>
-    <label>状态
-      <select name="status">
-        <option value="published" ${status === "published" ? "selected" : ""}>发布</option>
-        <option value="draft" ${status === "draft" ? "selected" : ""}>草稿</option>
-      </select>
-    </label>
-    <label>正文（Markdown）
+    <div class="editor-section">
+      <div class="editor-section-title">基本信息</div>
+      <label>标题 <input name="title" value="${title}" required></label>
+      <label>Slug（留空自动生成）<input name="slug" value="${slug}"></label>
+      <label>摘要 <textarea name="summary" rows="2">${summary}</textarea></label>
+      <label>标签（逗号分隔）<input name="tags" value="${tags}"></label>
+      <label>状态
+        <select name="status">
+          <option value="published" ${status === "published" ? "selected" : ""}>发布</option>
+          <option value="draft" ${status === "draft" ? "selected" : ""}>草稿</option>
+        </select>
+      </label>
+    </div>
+    <div class="editor-section">
+      <div class="editor-section-title">正文（Markdown）</div>
       <textarea name="content" rows="16" required>${content}</textarea>
-    </label>
+    </div>
     <div class="editor-actions">
-      <button type="submit" class="btn btn-primary">保存</button>
+      <button type="submit" class="btn btn-primary">保存文章</button>
       ${postId ? `<a class="btn" href="/post/${esc(p?.slug ?? "")}" target="_blank">查看</a>` : ""}
     </div>
   </div>
