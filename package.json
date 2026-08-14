@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "vue2:generate": "bun run src/generate-vue2.ts",
     "vue2:dry": "bun run src/generate-vue2.ts --dry-run",
-    "publish:push": "bun run src/publish-push.ts"
+    "publish:push": "bun run src/publish-push.ts",
+    "publish:remote": "bun run src/publish-remote.ts"
   },
   "devDependencies": {
     "@types/bun": "latest",

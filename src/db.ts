@@ -1,7 +1,7 @@
 import { Database, type SQLQueryBindings } from "bun:sqlite";
 
 export type PostStatus = "published" | "draft";
-export type PostSource = "admin" | "obsidian";
+export type PostSource = "admin" | "obsidian" | "upload";
 
 export interface PostRow {
   id: number;

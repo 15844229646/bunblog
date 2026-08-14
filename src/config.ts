@@ -25,6 +25,8 @@ export const config = {
   sessionSecret: ensureSecret("SESSION_SECRET"),
   sessionTtlMs: 7 * 24 * 3600 * 1000, // 7 天
   siteUrl: (Bun.env.SITE_URL ?? "http://localhost:3000").replace(/\/+$/, ""),
+  /** 发布内容上传令牌（本地 publish:remote 用，服务端校验） */
+  uploadToken: Bun.env.UPLOAD_TOKEN ?? "",
   obsidianVault: Bun.env.OBSIDIAN_VAULT ?? "E:\\obsidian-dir",
   obsidianWatchDir: Bun.env.OBSIDIAN_WATCH_DIR ?? "发布",
   /** 发布目录最终路径：watchDir 为空串时直接监听 vault 目录本身；绝对路径则直接用（服务器部署：git clone 的工作副本） */
