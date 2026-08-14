@@ -419,12 +419,19 @@ body {
   background: transparent;
   border: none;
   outline: none;
-  color: var(--term-fg);
+  color: var(--term-titlebar-fg);
   font-family: inherit;
   font-size: 14.5px;
-  caret-color: var(--term-accent);
+  caret-color: var(--term-titlebar-fg);
 }
-#term-input::placeholder { color: var(--term-muted); }
+#term-input::placeholder {
+  color: var(--term-titlebar-fg);
+  opacity: 0.55;
+}
+
+/* 输入行内元素：跟随深色输入条背景，一律用浅色前景（亮/暗主题都清晰） */
+.term-inputbar .term-prompt { color: var(--term-titlebar-fg); }
+.term-inputbar .term-cursor { color: var(--term-titlebar-fg); }
 
 /* 闪烁光标 */
 @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
