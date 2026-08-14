@@ -8,7 +8,9 @@ marked.use(
   markedHighlight({
     langPrefix: "hljs language-",
     highlight(code, lang) {
-      const language = lang && hljs.getLanguage(lang) ? lang : "plaintext";
+      // vue 模板没有独立的 hljs 语言，映射到 xml（标签/属性/指令都能上色）
+      const resolved = lang === "vue" ? "xml" : lang;
+      const language = resolved && hljs.getLanguage(resolved) ? resolved : "plaintext";
       return hljs.highlight(code, { language }).value;
     },
   })

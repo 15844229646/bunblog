@@ -60,6 +60,14 @@ describe("renderMarkdown 渲染", () => {
     expect(html).toContain("hljs");
   });
 
+  test("vue 代码块映射到 xml 高亮（不落单色）", () => {
+    const html = renderMarkdown("```vue\n<template>\n  <p>{{ msg }}</p>\n</template>\n```");
+    expect(html).toContain('class="hljs language-vue"');
+    // xml 高亮会产生 token span（标签/属性上色）
+    expect(html).toContain('class="hljs-');
+    expect(html).toContain("<span");
+  });
+
   test("正文裸 HTML 标签被转义（防 <script> 注入吞内容）", () => {
     const html = renderMarkdown("# <script setup> 标题");
     expect(html).not.toContain("<script");
