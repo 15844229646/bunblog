@@ -51,3 +51,9 @@ src/vue2-sync.ts
 src/vue3-sync.ts
 src/test/vue2.test.ts
 src/test/vue3.test.ts
+
+# 运维脚本（含服务器信息，仅本地使用）
+scripts/remote.py
+scripts/upload-run.py
+scripts/server-stage1.sh
+scripts/server-stage2.sh

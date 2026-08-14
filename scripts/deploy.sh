@@ -25,7 +25,7 @@
 set -euo pipefail
 
 BLOG_REPO="${BLOG_REPO:-}"
-OBSIDIAN_REPO="${OBSIDIAN_REPO:-https://gitee.com/WangJingXuan/obsidian-vault.git}"
+OBSIDIAN_REPO="${OBSIDIAN_REPO:-https://gitee.com/你的用户名/obsidian-vault.git}"
 SITE_DOMAIN="${SITE_DOMAIN:-}"
 PORT="${PORT:-3000}"
 BLOG_DIR="${BLOG_DIR:-/srv/blog}"
