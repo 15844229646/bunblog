@@ -43,3 +43,11 @@ Thumbs.db
 *.swp
 # 远程同步本地状态（每台机器独立，不入库）
 .publish-state.json
+
+# 私有内容（文章数据与输出脚本，仅本地维护，不入公开仓库）
+src/vue2/
+src/vue3/
+src/vue2-sync.ts
+src/vue3-sync.ts
+src/test/vue2.test.ts
+src/test/vue3.test.ts

@@ -70,25 +70,9 @@ date: 2026-08-12           # 发布日期（默认取文件修改时间）
 ## 测试与类型检查
 
 ```bash
-bun test           # 单元测试（frontmatter 解析/渲染/数据库同步/认证/RSS/内容完整性）
+bun test           # 单元测试（frontmatter 解析/渲染/数据库同步/认证/RSS）
 bun run typecheck  # tsc 类型检查
 ```
-
-## Vue2 / Vue3 知识库
-
-`src/vue2/`（24 篇）与 `src/vue3/`（35 篇）存放 Vue2 / Vue3 知识点文章，覆盖概念、原理、代码示例与常见坑，整理为带 frontmatter 的 Markdown 存于 Obsidian「发布」文件夹，随博客自动同步上线。
-
-```bash
-bun run vue2:sync     # 输出 24 篇 Vue2 文章到 Obsidian「发布/vue2/」
-bun run vue3:sync     # 输出 35 篇 Vue3 文章到 Obsidian「发布/vue3/」
-bun run vue2:dry / vue3:dry      # 预览（不写入）
-bun run vue3:sync --dir ./out    # 自定义输出目录
-```
-
-- **Vue2 覆盖**：模板/渲染、组件（基础/通信/插槽/异步）、生命周期、指令、过滤器、mixin、插件、Router、Vuex、响应式原理、虚拟 DOM、过渡、keep-alive、跨组件通信
-- **Vue3 覆盖**：setup/组合式 API、ref/reactive、computed/watch、模板新特性、生命周期、组件通信、插槽、异步组件/Suspense、provide/inject、指令、Teleport、Fragment、响应式原理（Proxy）、ref 深层、diff 与编译优化、Router 4、Pinia、Vite、VueUse、TypeScript、script setup 深度、过渡、keep-alive、错误处理、性能优化、虚拟滚动、SSR/Nuxt、测试、Vue2→3 迁移、面试精讲
-
-每篇结构：概念 + 原理 + 代码示例 + 对比表 + 常见坑 + 小结。新增文章：在对应 `posts-*.ts` 追加一条数据即可。
 
 ## 远程发布（上传 API 方案）
 
